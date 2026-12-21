@@ -1,6 +1,6 @@
 # 单向日报
 
-[打开网站](https://deepshawn.github.io/LSC/)
+[打开网站](https://wd-fz.github.io/LSC/)
 
 一份只能正着读的报纸，四个版，讲李总用 SHA-256 把公司 200TB 数据“压缩”成 5MB、删掉源文件、再让工程师倒着算回来的事。第四版最后一栏是真事。
 
