@@ -14,6 +14,10 @@
 
 在仓库根目录运行 `python3 -m http.server 3000`，访问 <http://localhost:3000/>。
 
-GitHub Pages 从 `main` 分支的根目录发布，无需构建。`index.html` 包含正文，`style.css` 控制排版，`app.js` 负责交互，插画保存在 `assets/`。
+## 发布
+
+GitHub Pages 从 `gh-pages` 分支的根目录发布，无需构建。在 `main` 提交更新后，用 `git push origin main main:gh-pages` 同步源码和发布分支。
+
+`index.html` 包含正文，`style.css` 控制排版，`app.js` 负责交互，插画保存在 `assets/`。
 
 标题字体使用 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) 的子集，遵循 [SIL Open Font License 1.1](fonts/OFL.txt)。
