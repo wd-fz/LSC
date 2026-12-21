@@ -1,343 +1,581 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff9ec">
-  <meta name="description" content="思聪终极无损压缩算法，200 TB 压到 5 MB。李总负责压缩，林默负责还原。一部关于哈希、备份和一杯奶昔的虚构职场喜剧。">
-  <title>思聪终极无损压缩算法 · 思聪科技</title>
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="思聪终极无损压缩算法">
-  <meta property="og:description" content="200 TB 压到 5 MB，原文件全部删除。至于怎么还原？李总说，交给 AI。">
-  <meta property="og:image" content="https://deepshawn.github.io/LSC/assets/cover.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="虚构漫画发布会，李总推荐他的 SHA-256 破壁机">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/headline.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/hero.webp" as="image">
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2ede2">
+<title>单向日报 · 李总：正着能算过去，就能倒着算回来</title>
+<meta name="description" content="李总用SHA-256把公司200TB数据压成5MB，删了源文件，然后让我们倒着算回来。附在线哈希还原服务（还原不了）。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="单向日报">
+<meta property="og:title" content="李总：正着能算过去，就能倒着算回来">
+<meta property="og:description" content="200TB压成5MB，源文件已删除。审计要报表，李总发来一串哈希，限十分钟还原。">
+<meta property="og:image" content="https://deepshawn.github.io/LSC/assets/cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/brush.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/song-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/song-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="sha256.js" defer></script>
+<script src="app.js" defer></script>
 </head>
 <body>
-  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
-    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
-    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
-    <symbol id="icon-up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-    <symbol id="icon-right" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
-    <symbol id="icon-up" viewBox="0 0 24 24"><path d="M12 21V3m-8 8 8-8 8 8"/></symbol>
-    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="13" rx="2"/><path d="M15 5V4a1.5 1.5 0 0 0-1.5-1.5h-9A1.5 1.5 0 0 0 3 4v10A1.5 1.5 0 0 0 4.5 15.5H5"/></symbol>
-    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
-    <symbol id="icon-bolt" viewBox="0 0 24 24"><path d="m14 1-12 13h8l-1 9L22 9h-9Z" fill="currentColor" stroke-width="1.5"/></symbol>
-    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 6C9 4 5.5 3 1.5 4v15c3.5-1 7.5 0 10.5 2 3-2 7-3 10.5-2V4C18.5 3 15 4 12 6Zm0 0v15"/></symbol>
-    <symbol id="icon-star" viewBox="0 0 24 24"><path d="M10.2 4.8C9.6 11 7 13.5 1.5 14.1c6 .6 8.1 2.8 8.7 8.4.9-5.7 2.4-7.8 8.7-8.4-6.1-.9-7.8-2.9-8.7-9.3Z" fill="currentColor" stroke-width="1.2"/><path d="M19 1v7.5M15.3 4.8h7.4"/></symbol>
-    <symbol id="icon-hash" viewBox="0 0 24 24"><path d="M10 2 5.5 22M18.5 2 14 22M3 8h19M1.5 16H21" stroke-width="3"/></symbol>
-    <symbol id="icon-retry" viewBox="0 0 24 24"><path d="M2 4v6h6m-6 0a10 10 0 1 1 2 8"/></symbol>
-    <symbol id="icon-megaphone" viewBox="0 0 24 24"><path d="M2 9h5l10-5v16L7 15H2Zm5 0v6m0 0 2 6H6l-2-6M20 7l2-2m-2 12 2 2m-2-7h3"/></symbol>
-    <symbol id="icon-github" viewBox="0 0 24 24">
-      <path stroke="none" fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.57.11.78-.25.78-.55v-2.14c-3.2.69-3.86-1.36-3.86-1.36-.53-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.35.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.27-5.24-5.69 0-1.25.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.87 10.87 0 0 1 5.77 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.84 1.18 3.09 0 4.43-2.69 5.39-5.25 5.68.42.36.79 1.05.79 2.13v3.16c0 .31.21.67.79.55A11.5 11.5 0 0 0 12 .7Z"/>
-    </symbol>
-  </svg>
-  <a class="skip" href="#main">跳至正文</a>
-  <header class="masthead">
-    <div class="wrap header-row">
-      <a class="brand" href="#home" aria-label="思聪科技首页"><img src="assets/mark.svg" width="48" height="48" alt="">思聪科技<sup>®</sup></a>
-      <nav id="navigation" aria-label="主导航">
-        <a href="#home" aria-current="location">产品首页</a>
-        <a href="#story">事故实录</a>
-        <a href="#lab">压缩实验室</a>
-        <a href="#jobs">高薪招聘</a>
-      </nav>
-      <div class="header-actions">
-        <a class="github" href="https://github.com/DeepShawn/LSC" rel="noopener noreferrer" target="_blank" aria-label="在新标签页打开 GitHub 仓库">
-          <svg class="icon"><use href="#icon-github"/></svg>GitHub<svg class="icon"><use href="#icon-up-right"/></svg>
-        </a>
-        <button class="menu" aria-label="展开导航" aria-controls="navigation" aria-expanded="false"><svg class="icon"><use href="#icon-menu"/></svg></button>
-      </div>
+<a class="skip" href="#p1">跳到正文</a>
+
+<div class="paper">
+
+<header class="masthead">
+  <div class="mast-row">
+    <div class="ear">
+      <b>今日天气</b>
+      <span>多云转哈希</span>
+      <span>夜间有零星碰撞</span>
     </div>
-  </header>
+    <div class="nameplate">
+      <h1 class="title">单向日报</h1>
+      <p class="pinyin">DANXIANG RIBAO</p>
+    </div>
+    <div class="ear ear-r">
+      <b>第256期</b>
+      <span>今日4版</span>
+      <span>定价：32字节</span>
+    </div>
+  </div>
+  <div class="dateline">
+    <span>2026年12月21日　星期一</span>
+    <span class="issn">国内统一连续出版物号 CN 27-70967</span>
+    <nav aria-label="版面">
+      <a href="#p1">01 要闻</a>
+      <a href="#p2">02 特稿</a>
+      <a href="#p3">03 科技</a>
+      <a href="#p4">04 副刊</a>
+    </nav>
+  </div>
+</header>
 
-  <main id="main">
-    <section id="home" class="hero" aria-labelledby="hero-title">
-      <div class="wrap hero-grid">
-        <div class="hero-text">
-          <div class="badge"><svg class="icon"><use href="#icon-megaphone"/></svg>重磅发布</div>
-          <h1 id="hero-title"><span class="title-top">思聪终极<svg class="shout" viewBox="0 0 70 65" aria-hidden="true">
-            <path d="m3 44 9-40 11 4L8 46zm13 4L51 9l9 10-40 34zm10 10 39-15 2 11-40 9z"/>
-          </svg></span><br><em>无损<svg viewBox="0 0 205 28" aria-hidden="true" preserveAspectRatio="none">
-            <path d="M2 17Q83-2 201 6L190 13Q97 6 0 22ZM42 23Q145 9 203 18L201 22Q134 16 48 27Z"/>
-          </svg></em>压缩算法</h1>
-          <p class="slogan">把 <strong>200 TB</strong> 压到 <strong>5 MB</strong>，原文件全部删除。<br>至于怎么还原？李总说，交给 AI。</p>
-          <div class="hero-links">
-            <a class="btn yellow" href="#lab"><svg class="icon"><use href="#icon-bolt"/></svg>立即体验</a>
-            <a class="btn" href="#story"><svg class="icon"><use href="#icon-book"/></svg>阅读事故实录</a>
-          </div>
-        </div>
-        <div class="poster">
-          <img src="assets/hero.webp" width="1402" height="1122" fetchpriority="high" alt="漫画里的李思聪穿着蓝白运动外套，竖起大拇指，举着塞满螃蟹和报表的 SHA-256 破壁机">
-          <div class="balloon" aria-hidden="true">
-            <svg viewBox="0 0 202 105"><path d="M112 75Q39 84 10 57Q-13 32 22 14Q74-9 148 9Q192 23 185 49Q183 61 158 68L190 95Q142 90 112 75Z" transform="translate(4 4)" fill="currentColor"/><path d="M112 75Q39 84 10 57Q-13 32 22 14Q74-9 148 9Q192 23 185 49Q183 61 158 68L190 95Q142 90 112 75Z" fill="#fffefa" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/></svg>
-            <span>让 AI 悟！</span>
-          </div>
-        </div>
-      </div>
-    </section>
+<main>
 
-    <aside class="hash-band" aria-label="妈妈的哈希纸条">
-      <div class="wrap hash-strip">
-        <strong class="hash-label"><svg class="icon"><use href="#icon-hash"/></svg>妈妈的哈希</strong>
-        <code id="hash">2770967cfde1c5818a4b2f733b7a506a009da6694fba0fd2f40738fe64b9d9e1</code>
-        <button class="copy" title="复制哈希" aria-label="复制哈希"><svg class="icon"><use href="#icon-copy"/></svg></button>
-        <button class="ask-ai" aria-haspopup="dialog"><svg class="icon"><use href="#icon-star"/></svg>交给 AI</button>
-      </div>
-      <span role="status" class="toast"></span>
-    </aside>
+<!-- ============ 第一版 ============ -->
+<section class="page" id="p1" aria-labelledby="p1-name">
+  <div class="folio">
+    <span>第01版</span>
+    <h2 id="p1-name">要闻</h2>
+    <span class="folio-ed">责任编辑：散列</span>
+  </div>
 
-    <section id="story" class="wrap block" aria-labelledby="story-title">
-      <div class="section-heading">
-        <h2 id="story-title"><span>事故实录</span></h2>
-        <span class="stamp">内部流出</span>
-        <button class="start-reading" data-chapter="0" aria-haspopup="dialog">从头阅读<svg class="icon"><use href="#icon-right"/></svg></button>
-      </div>
-      <div class="chapters">
-        <button class="chapter" data-chapter="0" aria-haspopup="dialog">
-          <span class="panel pic1"><span>第一幕</span></span>
-          <span class="card-title">200 TB 的庆功宴<svg class="icon"><use href="#icon-up-right"/></svg></span>
-        </button>
-        <button class="chapter" data-chapter="1" aria-haspopup="dialog">
-          <span class="panel pic2"><span>第二幕</span></span>
-          <span class="card-title">十分钟，还原 Excel<svg class="icon"><use href="#icon-up-right"/></svg></span>
-        </button>
-        <button class="chapter" data-chapter="2" aria-haspopup="dialog">
-          <span class="panel pic3"><span>第三幕</span></span>
-          <span class="card-title">八千块的午餐摘要<svg class="icon"><use href="#icon-up-right"/></svg></span>
-        </button>
-        <button class="chapter" data-chapter="3" aria-haspopup="dialog">
-          <span class="panel pic4"><span>第四幕</span></span>
-          <span class="card-title">吸管在第二个抽屉<svg class="icon"><use href="#icon-up-right"/></svg></span>
-        </button>
-      </div>
-    </section>
+  <div class="front">
+    <article class="lead">
+      <p class="kicker">200TB数据压至5MB　源文件已全部删除</p>
+      <h3 class="headline xl">李总：正着能算过去，<br>就能倒着算回来</h3>
+      <p class="deck">要求安全工程师十分钟内将一串哈希“反编译”成Excel；该工程师随后把李总的午饭倒进了破壁机</p>
 
-    <section id="lab" class="wrap block" aria-labelledby="lab-title">
-      <div class="section-heading">
-        <h2 id="lab-title"><span>压缩实验室</span></h2>
-        <span class="stamp">模拟演示</span>
-      </div>
-      <div class="experiment" data-sample="archive" data-phase="idle">
-        <div class="experiment-controls">
-          <div id="picker">
-            <h3>今天拿什么做实验？</h3>
-            <div class="samples" role="group" aria-label="选择压缩对象">
-              <button aria-pressed="true" data-key="archive">
-                <svg class="icon"><use href="#folder"/></svg>公司五年存档<small>200 TB</small>
-              </button>
-              <button aria-pressed="false" data-key="excel">
-                <svg class="icon"><use href="#sheet"/></svg>第四季度财务总表<small>.xlsx</small>
-              </button>
-              <button aria-pressed="false" data-key="lunch">
-                <svg class="icon"><use href="#lunch"/></svg>李总的私房午宴<small>¥8,000</small>
-              </button>
-            </div>
-          </div>
-          <div class="experiment-result" aria-live="polite" aria-atomic="true" hidden>
-            <small id="result-label"></small>
-            <h3 id="result-title"></h3>
-            <p id="result-text"></p>
-          </div>
-          <div class="lab-actions">
-            <button class="btn yellow" id="run"><svg class="icon"><use href="#icon-bolt"/></svg><span>一键压缩</span></button>
-            <button class="btn" id="reset" hidden><svg class="icon"><use href="#icon-retry"/></svg>重选</button>
-          </div>
-        </div>
-        <div class="machine" aria-hidden="true">
-          <svg viewBox="0 0 400 340" class="blender" fill="#fffef6" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
-            <defs>
-              <symbol id="folder" viewBox="0 0 48 48">
-                <g stroke="currentColor" stroke-width="3" stroke-linejoin="round">
-                  <path fill="#f9a526" d="M4 40V8h15l6 6h16v26Z"/>
-                  <path fill="#fff" d="M10 30V18h27v12"/>
-                  <path fill="#ffdb31" d="M4 40 8 23h37l-4 17Z"/>
-                </g>
-              </symbol>
-              <symbol id="sheet" viewBox="0 0 48 48">
-                <g stroke="currentColor" stroke-width="3" stroke-linejoin="round">
-                  <path d="M11 3h19l9 9v33H11Z" fill="#fff"/>
-                  <path d="M30 3v9h9M19 20h13m-13 7h13m-13 7h13" fill="none"/>
-                  <path fill="#28ab72" d="M4 16h21v22H4Z"/>
-                  <path d="m10 22 9 10m0-10-9 10" stroke="white"/>
-                </g>
-              </symbol>
-              <symbol id="lunch" viewBox="0 0 48 48">
-                <g stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-                  <path d="M15 28 7 16m26 12 8-12M14 31H5l-3 5m14-1-7 4-1 4m25-12h10l3 5m-14-1 7 4 1 4" fill="none"/>
-                  <path fill="#ff5733" d="M4 5c-8 15 10 20 11 8q0-4-5-7l-1 7Zm40 0c8 15-10 20-11 8q0-4 5-7l1 7Z"/>
-                  <ellipse fill="#ff5733" cx="24" cy="30" rx="14" ry="10"/>
-                  <circle cx="18" cy="20" r="3.5" fill="#fff"/><circle cx="30" cy="20" r="3.5" fill="#fff"/>
-                  <path d="M21 34q3-5 6 0" fill="none"/>
-                </g>
-              </symbol>
-              <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" stroke="none" fill="currentColor"/></pattern>
-              <clipPath id="jug"><path d="M124 65h151l-20 138H142Z"/></clipPath>
-            </defs>
-            <path d="M39 303q124-10 301-3l-50 7 63 3q-156 1-254 11l58-10-118-3Z" fill="currentColor" stroke="none"/>
-            <g class="pitcher">
-              <path d="M257 76h43q29 0 23 32l-12 49q-3 16-22 16h-36v-17h33q7 0 9-9l9-42q2-9-5-9h-42Z" fill="#dffafa"/>
-              <path d="M116 59h166l-21 145H138L123 90l-21-25Z" fill="#dbfbff"/>
-              <path d="M266 72h-12l-14 125h9Z" stroke="none" fill="#88d3e4"/>
-              <g clip-path="url(#jug)">
-                <g class="ingredients">
-                  <use class="in-archive" href="#folder" width="110" height="110" x="146" y="80" transform="rotate(-15 200 136)"/>
-                  <use class="in-excel" href="#sheet" width="110" height="110" x="146" y="80" transform="rotate(11 200 136)"/>
-                  <use class="in-lunch" href="#lunch" width="116" height="116" x="141" y="76" transform="rotate(14 200 136)"/>
-                </g>
-                <g class="smoothie">
-                  <path d="M121 139q14-22 38-13t36-2q23-17 48 0t40-3v91H121Z" fill="#a7bb60"/>
-                  <path d="M95 174q100-50 187-23v59H101Z" fill="url(#dots)" opacity=".4" stroke="none"/>
-                  <circle cx="194" cy="96" r="10" fill="#a7bb60"/><circle cx="233" cy="111" r="4" fill="#a7bb60"/>
-                  <path d="M161 149h83" stroke="#fff" stroke-width="36"/>
-                  <text x="201" y="157" font-size="23" stroke="none" fill="currentColor" font-weight="1000" font-family="monospace" text-anchor="middle">#256</text>
-                </g>
-              </g>
-              <path d="m135 76 13 88" stroke="white" stroke-width="8"/>
-              <path d="M277 85h-14m11 16h-9m6 16h-14m12 16h-8m6 16h-14m12 16h-9" stroke-width="3"/>
-              <path d="M178 45V31q20-8 41 0v14Z" fill="#55505c"/>
-              <path d="M111 66v-9q2-19 88-19t86 19v9Z" fill="currentColor"/>
-              <path d="M121 55q12-8 50-9" stroke="#fff" stroke-width="3"/>
-              <path d="M138 196h123v19H138Z" fill="#3b3840"/>
-            </g>
-            <path d="M138 211h123q14 0 18 18l14 62H106l14-62q4-18 18-18Z" fill="#ff4d30"/>
-            <path d="M277 230q-4 40-71 59h85Z" fill="url(#dots)" stroke="none"/>
-            <path d="M129 239q1-16 10-16h25" stroke="#ffede2"/>
-            <path d="M106 289h187v15H106Z" fill="currentColor"/>
-            <circle cx="151" cy="252" r="21" fill="#fffbeb"/><circle cx="151" cy="252" r="13" fill="currentColor"/>
-            <path d="m151 252 7-9" stroke="#fff" class="dial"/>
-            <rect x="185" y="235" width="81" height="34" rx="6" fill="#fff6d7" stroke-width="3.5"/>
-            <text x="225.5" y="258" stroke="none" fill="currentColor" font-family="monospace" font-weight="900" font-size="17" text-anchor="middle">SHA-256</text>
-            <g fill="currentColor" stroke="none">
-              <path d="m40 85 54 30-3 5-59-21Zm11 58 45-8 2 6-45 11Zm31 18 18-9 3 4-17 14ZM333 46l27-34 10 9-33 29Zm13 13 32-9 2 9-33 6Z"/>
-              <path d="M68 209q0 24 22 25-21 0-22 25-1-24-23-25 22-1 23-25Zm264-22q1 17 16 18-15 1-16 18-1-17-16-18 15-1 16-18Z"/>
+      <figure class="photo screen">
+        <div class="screen-shot" role="img" aria-label="庆功宴会场，投影大屏上是一串64位的十六进制字符，台下坐满了人">
+          <div class="beam"></div>
+          <code class="screen-hash"><span>2770967cfde1c581</span><span>8a4b2f733b7a506a</span><span>009da6694fba0fd2</span><span>f40738fe64b9d9e1</span></code>
+          <i class="laser"></i>
+          <svg class="crowd" viewBox="0 0 800 120" preserveAspectRatio="none" aria-hidden="true">
+            <g fill="#0b0a09">
+              <circle cx="40" cy="70" r="26"/><ellipse cx="40" cy="128" rx="56" ry="38"/>
+              <circle cx="140" cy="62" r="24"/><ellipse cx="140" cy="122" rx="52" ry="40"/>
+              <circle cx="238" cy="76" r="27"/><ellipse cx="238" cy="132" rx="58" ry="36"/>
+              <circle cx="330" cy="66" r="23"/><ellipse cx="330" cy="124" rx="50" ry="38"/>
+              <circle cx="425" cy="72" r="26"/><ellipse cx="425" cy="130" rx="56" ry="38"/>
+              <circle cx="520" cy="60" r="25"/><ellipse cx="520" cy="120" rx="54" ry="40"/>
+              <rect x="545" y="18" width="7" height="34" rx="3" transform="rotate(14 548 35)"/>
+              <circle cx="612" cy="74" r="27"/><ellipse cx="612" cy="132" rx="58" ry="36"/>
+              <circle cx="706" cy="64" r="24"/><ellipse cx="706" cy="124" rx="52" ry="40"/>
+              <circle cx="792" cy="72" r="26"/><ellipse cx="792" cy="130" rx="56" ry="38"/>
             </g>
           </svg>
         </div>
+        <figcaption>▲ 庆功宴现场。大屏幕上是公司过去五年的全部数据。　本报记者 摄<br><span class="aside-note">注：这串哈希不是本报编的。见第四版。</span></figcaption>
+      </figure>
+
+      <div class="body cols-2">
+        <p><b class="lead-in">本报讯</b>　日前，思聪科技董事长李思聪在公司庆功宴上宣布，已用SHA-256将公司五年来约200TB的宣传片、源代码和财务报表压缩至5MB以内。为防止团队“产生路径依赖”，源文件已于当晚全部删除。</p>
+        <p>次日上午九时零五分，审计部门索要去年第四季度财务总表。李思聪从数据库中复制出一串64位字符发至公司大群，要求安全工程师林默十分钟内将其“反编译”成Excel。</p>
+        <p>林默向李总解释，SHA-256是单向函数，算出来的东西倒不回去。李总表示，正着能算过去，凭什么倒着算不回来，并当场批了一百万元预算：“实在不行，接AI大模型，让它自己悟。”</p>
+        <p>随后，林默把李总当天的午饭倒进了茶水间的破壁机。<a class="jump" href="#p2">（详见第二版）</a></p>
+        <p>截至发稿，该报表仍未还原。李总表示，这不是技术问题，是态度问题。</p>
       </div>
-      <p class="lab-note"><b>林默提醒你</b>　SHA-256 生成的是 256 位摘要。你可以拿它核对文件，但只凭摘要找不回原件。请保留备份。</p>
+    </article>
+
+    <aside class="rail">
+      <section class="index-box" aria-labelledby="index-h">
+        <h4 id="index-h">今日导读</h4>
+        <ol>
+          <li><a href="#p2"><span>02</span>特稿｜一杯256毫升的午饭</a></li>
+          <li><a href="#p3"><span>03</span>科技｜本报开通在线哈希还原服务</a></li>
+          <li><a href="#ai"><span>03</span>科技｜AI悟了三轮，说对一句</a></li>
+          <li><a href="#essay"><span>04</span>副刊｜思聪三年级作文《我的妈妈》</a></li>
+          <li><a href="#ads"><span>04</span>广告｜诚聘逆向哈希算法工程师</a></li>
+          <li><a href="#truth"><span>04</span>真事｜头版照片里那串哈希</a></li>
+        </ol>
+      </section>
+
+      <section class="briefs" aria-labelledby="briefs-h">
+        <h4 id="briefs-h">简讯</h4>
+        <p><b>云存储费用降至零</b>财务部证实，公司今年的云存储费用确实降到了零。</p>
+        <p><b>审计部收到财报</b>第四季度财务总表今晨送达审计部，全文64个字符。审计负责人表示，正在学习如何审计一串字符。</p>
+        <p><b>IT部重申</b>请勿将哈希发到大群要求还原。也请勿发到小群。也请勿私聊。</p>
+        <p><b>破壁机暂停使用</b>后勤部通知，茶水间破壁机即日起暂停使用，恢复时间另行通知。</p>
+        <p><b>林默离职</b>安全工程师林默离职，补偿N+1。离职前，他告诉了同事吸管放在哪儿。</p>
+        <p><b>高薪招聘</b>公司正在招聘“不被数学常识束缚”的算法人才。<a class="jump" href="#ads">（见第四版广告）</a></p>
+      </section>
+    </aside>
+
+    <article class="archive" aria-labelledby="archive-h">
+      <p class="archive-label">存档｜思聪科技官网头条，已于当日下午撤下</p>
+      <div class="webpage">
+        <div class="webpage-bar">思聪科技 &gt; 新闻中心 &gt; 公司动态</div>
+        <h3 id="archive-h">李思聪颠覆存储行业</h3>
+        <p class="webpage-meta">来源：思聪科技　阅读：2770</p>
+        <p>在公司年度庆功宴上，董事长李思聪宣布，由其亲自操刀的“思聪终极无损压缩算法”取得重大突破。该算法基于行业最顶尖的SHA-256技术，将公司过去五年约200TB的高清宣传片、源代码和财务报表压缩至不足5MB，压缩比约四千万比一，每年可为公司节省云存储费用数百万元。</p>
+        <p>为防止团队产生路径依赖，李总当晚亲自对全部源文件执行了rm -rf，带领团队轻装上阵。现场掌声雷动。行政总监动情地说：“五兆，装下了我们五年的青春。”</p>
+        <svg class="stamp" viewBox="0 0 240 120" role="img" aria-label="印章：已撤稿">
+          <g filter="url(#ink)" fill="none" stroke="currentColor">
+            <rect x="8" y="8" width="224" height="104" rx="9" stroke-width="7"/>
+            <rect x="19" y="19" width="202" height="82" rx="4" stroke-width="2.5"/>
+            <text x="120" y="79" text-anchor="middle" fill="currentColor" stroke="none" font-size="54" letter-spacing="6">已撤稿</text>
+          </g>
+        </svg>
+      </div>
+      <p class="ed-note">编者注：该文已从思聪科技官网删除，以上为本报存档。我们有备份。</p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 第二版 ============ -->
+<section class="page" id="p2" aria-labelledby="p2-name">
+  <div class="folio">
+    <span>第02版</span>
+    <h2 id="p2-name">特稿</h2>
+    <span class="folio-ed">责任编辑：摘要</span>
+  </div>
+
+  <article class="feature">
+    <header class="feature-head">
+      <p class="kicker">特稿</p>
+      <h3 class="headline xl">一杯256毫升的午饭</h3>
+      <p class="deck">李总相信，正着能算过去的东西，就一定能倒着算回来。林默拿李总的午饭试了一下。</p>
+      <p class="byline">文｜本报记者　加盐</p>
+    </header>
+
+    <div class="body cols-3">
+      <h4>一　庆功宴</h4>
+      <p>香槟塔还没倒满，李思聪已经上台了。</p>
+      <p>他宣布，自己攻克了困扰硅谷半个世纪的存储难题，并亲自给成果起了名字：思聪终极无损压缩算法。</p>
+      <p>“以前咱们每年白给云厂商交几百万存储费！”李思聪挥着激光笔，身后大屏幕上是一串64位的十六进制字符，“我昨晚亲自操刀，用行业最顶尖的SHA-256，把公司五年200TB的宣传片、源代码和财务报表，全压到了5兆以内！”</p>
+      <p>台下鼓掌。行政总监擦了擦眼角。</p>
+      <p>安全工程师林默站在角落，半杯香槟停在嘴边，一直没喝下去。</p>
+      <p>“为了防止团队产生路径依赖，”李思聪又补了一句，“源文件我顺手rm -rf了。从明天起，轻装上阵，降本增效！”</p>
+      <p>林默那晚没睡，改了一宿简历。</p>
+
+      <h4>二　九点零五分</h4>
+      <p>第二天上午九点零五分，大群炸了。审计要去年第四季度的财务总表。</p>
+      <p>李思聪从那个5MB的数据库里复制出一串字符，<code>7f83b1657ff1fc53……9069</code>，发进群里，@了林默：</p>
+      <p>“小林，把这串码反编译一下，还原成Excel，十分钟后发我。”</p>
+      <p>林默去了李总办公室，尽量把话说慢：“李总，SHA-256是单向哈希。它不是压缩包，也不是加密锁。200TB算成256个比特，绝大部分信息在算的那一刻就没了，数学上不可逆。”</p>
+      <p>李思聪往人体工学椅上一靠，十指交叉，笑了。</p>
+      <p>“小林啊，这就是你们死读书的程序员的通病，思维定式。我问你，计算机是不是确定性的？同一份Excel放进去，是不是每次都算出这串一模一样的码？”</p>
+      <p>“是，但……”</p>
+      <p>“那不就结了！”李思聪一拍桌子，“正着能算过去，凭什么倒着算不回来？这世上没有解不开的方程，只有不够努力的工程师！嫌算力不够？我批你一百万，买最贵的显卡。实在不行，接最新的AI大模型，让它深度学习一下这串字符的底层逻辑，自己悟！”</p>
+      <p>林默想说，香肠也没法倒着灌回一头猪。</p>
+      <p>他看了李总五秒，没说，笑了。</p>
+
+      <blockquote class="pull"><p>“正着能算过去，凭什么倒着算不回来<span class="halt">？</span>”</p><cite>——李思聪</cite></blockquote>
+
+      <h4>三　破壁机</h4>
+      <p>“李总说得对，是我格局小了。”林默说，“还原报表之前，我借您的午饭用一下，给逆向算法做个物理校准。”</p>
+      <p>茶几上是专车刚送来的私房午宴：一份黑松露煎鹅肝，两只清蒸大闸蟹，一小碗飘着金箔的佛跳墙。</p>
+      <p>李思聪还没反应过来，林默已经端着餐盘进了茶水间。三十多个同事看着他把鹅肝、连壳的螃蟹、连汤的佛跳墙，一股脑倒进了2000瓦的商用破壁机。</p>
+      <p>“你发什么神经？！”</p>
+      <p>“别急，正在执行哈希运算。”林默按下了“瞬间粉碎”。</p>
+      <p>八千块钱在刀片里转了三分钟。林默关掉机器，把里面的东西倒进量杯，正好256毫升。灰绿色，很匀。</p>
+
+      <figure class="photo cup">
+        <svg viewBox="0 0 320 330" role="img" aria-label="一只量杯，装着灰绿色的糊，液面停在256毫升刻度，表面露出一小截蟹钳">
+          <defs>
+            <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <circle cx="2.5" cy="2.5" r="1.35" fill="#1c1a17"/>
+            </pattern>
+            <clipPath id="cup-in"><path d="M82 52 L98 300 Q100 306 106 306 H214 Q220 306 222 300 L238 52 Z"/></clipPath>
+          </defs>
+          <rect width="320" height="330" fill="#e9e2d2"/>
+          <rect width="320" height="330" fill="url(#dots)" opacity=".08"/>
+          <ellipse cx="160" cy="318" rx="118" ry="9" fill="#1c1a17" opacity=".18"/>
+          <g clip-path="url(#cup-in)">
+            <rect x="60" y="113" width="200" height="200" fill="#8f9874"/>
+            <rect x="60" y="113" width="200" height="200" fill="url(#dots)" opacity=".42"/>
+            <path d="M60 113 q40 -5 80 0 t80 0 t80 0 v7 H60Z" fill="#a8ae8b"/>
+            <circle cx="122" cy="160" r="4" fill="#c3c6a8"/><circle cx="188" cy="214" r="3" fill="#c3c6a8"/><circle cx="150" cy="262" r="5" fill="#c3c6a8"/>
+            <path d="M196 118 l7 -14 q4 -6 9 -2 q5 5 -2 11 l-7 5 z" fill="#b5532f" stroke="#1c1a17" stroke-width="1.5"/>
+            <rect x="140" y="114" width="7" height="3" fill="#d4af37" transform="rotate(-12 143 115)"/>
+          </g>
+          <path d="M70 46 L82 52 L98 300 Q100 306 106 306 H214 Q220 306 222 300 L238 52 L246 44" fill="none" stroke="#1c1a17" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M238 52 Q262 60 262 90 L258 190 Q256 212 230 216" fill="none" stroke="#1c1a17" stroke-width="4" stroke-linecap="round"/>
+          <g stroke="#1c1a17" stroke-width="2">
+            <path d="M89 278h18M91 238h12M92 198h18M95 158h12M96 118h18M99 78h12"/>
+          </g>
+          <g font-family="DX Mono, Courier New, monospace" font-size="13" fill="#1c1a17">
+            <text x="112" y="242">100</text><text x="115" y="162">200</text><text x="118" y="82">300</text>
+            <text x="150" y="82">mL</text>
+          </g>
+          <path d="M243 113 H282" stroke="#b3201b" stroke-width="2"/>
+          <text x="283" y="104" fill="#b3201b" font-family="DX Mono, Courier New, monospace" font-size="17" font-weight="700" text-anchor="end">256</text>
+        </svg>
+        <figcaption>▲ 涉事午饭的摘要，256毫升。原料：黑松露煎鹅肝一份，清蒸大闸蟹两只（带壳），佛跳墙一小碗。　林默 摄</figcaption>
+      </figure>
+
+      <p>他把量杯放到李思聪面前。</p>
+      <p>“李总，恭喜，这是您这顿午饭的摘要。体积缩小了十倍，方便携带。您明天再点一模一样的一顿，放进这台破壁机打三分钟，一定能得到颜色、气味、重量分毫不差的这一杯。完全符合您的确定性原则。”</p>
+      <p>“你……你赔我午饭！”</p>
+      <p>“不用赔啊李总。破壁机也是按物理规律转的。您让它倒着转三分钟，或者请一屋子米其林三星大厨围着这杯用AI推理一下，鹅肝、大闸蟹和佛跳墙就都回来了。来吧，大家都等着看呢。”</p>
+
+      <blockquote class="pull"><p>“您刚才用十秒钟，独立重新发明了暴力穷举和彩虹表。”</p><cite>——林默</cite></blockquote>
+
+      <h4>四　彩虹表</h4>
+      <p>办公区没人说话，只有打印机的风扇在转。</p>
+      <p>李思聪盯着那杯糊看了半分钟，眼睛忽然亮了。</p>
+      <p>“倒着转确实不行……但那又怎样？只要预算够，我雇一万个厨师，把全世界的食材排列组合全打成糊，一杯一杯去比，总能碰出一杯跟这杯一模一样的！到时候不就知道原料是什么了？”</p>
+      <p>林默鼓起了掌。</p>
+      <p>“太精彩了李总。您刚才用十秒钟，独立重新发明了暴力穷举和彩虹表。不过有两个小问题，需要您签字确认。</p>
+      <p>“第一，就算您把全宇宙的原子都改成破壁机，从宇宙大爆炸一直打到太阳熄灭，大概率还没试到您的鹅肝。”</p>
+      <p>“第二呢？”</p>
+      <p>“第二，就算您运气逆天，真凑出一杯颜色、重量、分子特征都一样的，这在密码学里叫哈希碰撞。您还原出来的很可能不是鹅肝和佛跳墙，而是半斤臭豆腐、三块抹布，外加两双穿了一周的运动袜。”</p>
+
+      <h4>五　N+1</h4>
+      <p>林默把工牌摘下来，放在量杯旁边。</p>
+      <p>“顺便说一句，您发我的那串报表哈希，我这辈子是还原不出来了。您要是想喝这杯压缩版午饭，吸管在茶水间左边第二个抽屉。”</p>
+      <p>当天下午，公司官网撤下了“李思聪颠覆存储行业”的头条通稿。</p>
+      <p>林默拿了N+1，走了。</p>
+      <p>听说李思聪到现在也没死心，正在各大招聘网站高薪物色一位“不被数学常识束缚、精通逆向哈希与量子玄学”的算法大神。他还发了一条仅好友可见的朋友圈：</p>
+      <p>“现在的程序员真是一点拼搏精神都没有，连一杯奶昔都还原不了，难怪只能一辈子写CRUD！”</p>
+      <p>行政总监点了赞。</p>
+    </div>
+  </article>
+</section>
+
+<!-- ============ 第三版 ============ -->
+<section class="page" id="p3" aria-labelledby="p3-name">
+  <div class="folio">
+    <span>第03版</span>
+    <h2 id="p3-name">科技</h2>
+    <span class="folio-ed">责任编辑：碰撞</span>
+  </div>
+
+  <div class="tech">
+    <article class="service" aria-labelledby="service-h">
+      <p class="kicker">照李总说的办：查表，硬算，让AI悟</p>
+      <h3 class="headline l" id="service-h">本报开通在线哈希还原服务</h3>
+      <div class="body">
+        <p><b class="lead-in">本报讯</b>　应李总要求，本报即日起开通在线哈希还原服务。服务分三步：先查表；表里没有，就一个一个硬算；硬算不完，就让AI悟。所有计算都在你的浏览器里进行，本报不上传任何内容。</p>
+        <p>本报保证：只要原文不比一个密码长，就有机会还原出来。李总的源码比密码长。</p>
+      </div>
+
+      <form class="tool" id="restore" autocomplete="off" novalidate>
+        <label class="tool-label" for="hash-in">哈希（SHA-256，64位）</label>
+        <div class="tool-row">
+          <input id="hash-in" name="hash" spellcheck="false" inputmode="latin" placeholder="粘贴一串哈希，比如李总发在群里那串" value="">
+        </div>
+        <div class="presets">
+          <span>试试：</span>
+          <button type="button" data-fill="7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069">李总的财报 <code>7f83…9069</code></button>
+          <button type="button" data-fill="2770967cfde1c5818a4b2f733b7a506a009da6694fba0fd2f40738fe64b9d9e1">头版那串 <code>2770…d9e1</code></button>
+          <button type="button" data-fill="45f1364f08aed165934542d80884ffcfbcb991021f5a4ee3f077457b60e9fa80">思聪的纸条 <code>45f1…fa80</code></button>
+        </div>
+        <div class="selfmade">
+          <label for="self-in">自己出题：输几个字母或数字，本报算出哈希，再试着倒回去</label>
+          <div class="tool-row">
+            <input id="self-in" maxlength="12" spellcheck="false" placeholder="比如 abc">
+            <button type="button" class="btn ghost" id="self-go">出题</button>
+          </div>
+        </div>
+        <div class="tool-actions">
+          <button type="submit" class="btn" id="go">还原</button>
+          <button type="button" class="btn ghost" id="ask-ai">让AI悟</button>
+          <button type="button" class="btn ghost" id="stop" hidden>停</button>
+        </div>
+        <div class="tool-out" id="out" aria-live="polite"></div>
+        <div class="stats" id="stats" hidden>
+          <dl>
+            <div><dt>已试</dt><dd id="s-count">0次</dd></div>
+            <div><dt>速度</dt><dd id="s-rate">—</dd></div>
+            <div><dt>正在试</dt><dd><code id="s-cur">—</code></dd></div>
+            <div><dt>最接近</dt><dd id="s-best">—</dd></div>
+            <div><dt>进度</dt><dd><span id="s-progress" class="zeros">0%</span></dd></div>
+            <div><dt>还要</dt><dd id="s-eta">—</dd></div>
+          </dl>
+        </div>
+      </form>
+    </article>
+
+    <aside class="rail">
+      <section class="box" aria-labelledby="analogy-h">
+        <h4 id="analogy-h">给李总的三个比喻</h4>
+        <dl class="analogies">
+          <dt>一　快递单号</dt>
+          <dd>凭单号能查到快递，是因为快递还在仓库里。李总把仓库烧了，然后拿着单号让我们把快递变出来。</dd>
+          <dt>二　指纹</dt>
+          <dd>指纹能认出一个人，变不出一个人。</dd>
+          <dt>三　破壁机</dt>
+          <dd>见第二版。</dd>
+        </dl>
+      </section>
+      <section class="box number" aria-labelledby="number-h">
+        <h4 id="number-h">数字</h4>
+        <p class="big-number">40,000,000<small>:1</small></p>
+        <p>思聪算法的压缩比。照这个比例，一部4GB的电影能压成100字节，正好就是这句话按UTF8算的长度。</p>
+        <p class="fine">（不信可以数。）</p>
+      </section>
+      <section class="box" aria-labelledby="terms-h">
+        <h4 id="terms-h">名词解释</h4>
+        <dl class="terms">
+          <dt>哈希</dt>
+          <dd>给数据拍的指纹。能拿来核对，不能拿来复活。</dd>
+          <dt>彩虹表</dt>
+          <dd>别人提前算好的答案本。只收常见的东西，比如123456。不收李总的源码。</dd>
+          <dt>碰撞</dt>
+          <dd>两样不同的东西算出同一个哈希。理论上，李总的鹅肝可能和三块抹布撞上。</dd>
+          <dt>暴力穷举</dt>
+          <dd>一个一个试。李总的方案。</dd>
+          <dt>rm -rf</dt>
+          <dd>一条能让所有问题失去讨论基础的命令。</dd>
+        </dl>
+      </section>
+    </aside>
+
+    <article class="ai" id="ai" aria-labelledby="ai-h">
+      <p class="kicker">实录</p>
+      <h3 class="headline m" id="ai-h">本报记者替李总问了AI</h3>
+      <p class="deck">李总的原话是：“让它深度学习一下这串字符的底层逻辑，自己悟。”</p>
+      <div class="transcript" id="transcript">
+        <p class="t-idle">点上面的“让AI悟”，或者<button type="button" class="linkish" id="ai-start">直接拿头版那串问</button></p>
+      </div>
+      <div class="t-controls" hidden>
+        <button type="button" class="linkish" id="ai-skip">不看打字，直接看结果</button>
+      </div>
+    </article>
+
+    <article class="budget" aria-labelledby="budget-h">
+      <p class="kicker">算账</p>
+      <h3 class="headline m" id="budget-h">李总批的一百万，能买多少时间</h3>
+      <table class="ledger">
+        <tbody>
+          <tr><th>一百万元</th><td>约60张高端显卡</td><td class="note">按每张约1.65万元</td></tr>
+          <tr><th>算力</th><td>每秒约1.2万亿次SHA-256</td><td class="note">按每张每秒约200亿次</td></tr>
+          <tr><th>平均要试</th><td>2<sup>255</sup> ≈ 5.8×10<sup>76</sup>次</td><td class="note">全部可能的一半</td></tr>
+          <tr><th>需要</th><td>约1.5×10<sup>57</sup>年</td><td class="note">宇宙今年138亿岁</td></tr>
+          <tr><th>电费</th><td>约4.3×10<sup>62</sup>元</td><td class="note">按40千瓦、每度0.8元，需另行审批</td></tr>
+          <tr><th>算中了</th><td>大概率也不是源码</td><td class="note">是一串碰巧同哈希的乱码，参见第二版的臭豆腐、抹布和运动袜</td></tr>
+        </tbody>
+      </table>
+      <figure class="timeline">
+        <div class="tl-track" role="img" aria-label="按比例绘制的时间轴：左端是宇宙诞生到今天，右端是还原完成，两者相差约10的57次方年">
+          <i class="tl-start"></i><i class="tl-end"></i>
+        </div>
+        <div class="tl-labels">
+          <span class="tl-l">↑ 宇宙诞生至今138亿年<br>太阳变成红巨星（约50亿年后）<br>都在这条线最左边的1个像素里</span>
+          <span class="tl-r">还原完成 ↑<br>约1.5×10<sup>57</sup>年后</span>
+        </div>
+        <figcaption>本图严格按比例绘制。宇宙到今天的全部历史，只占最左边那1个像素的10<sup>−44</sup>左右。等太阳变成红巨星，进度大约是0.<span class="zeros">000000000000000000000000000000000000000000000</span>3%。</figcaption>
+      </figure>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 第四版 ============ -->
+<section class="page" id="p4" aria-labelledby="p4-name">
+  <div class="folio">
+    <span>第04版</span>
+    <h2 id="p4-name">副刊·广告</h2>
+    <span class="folio-ed">责任编辑：彩虹表</span>
+  </div>
+
+  <div class="supplement">
+    <article class="essay" id="essay" aria-labelledby="essay-h">
+      <p class="kicker">童年</p>
+      <h3 class="headline m" id="essay-h">思聪三年级作文一篇</h3>
+      <p class="deck">原文照登，老师批语保留</p>
+
+      <div class="gp-wrap">
+        <div class="gp">
+          <div class="gp-text">
+            <p class="gp-title">我的妈妈</p>
+            <p class="gp-name">三年级（２）班　李思聪</p>
+            <p>我很爱我的妈妈。可是我想她的时候，她不一定在我身边。</p>
+            <p>爸爸是程序员。我让爸爸帮我算了妈妈的<span class="w py">hā</span><span class="w py">xī</span>，写在一张纸条上。爸爸说，世界上每个妈妈的<span class="w py">hā</span><span class="w py">xī</span>都不一样。我把纸条放在铅笔盒里，天天带着。</p>
+            <p>今天我又想妈妈了，就把纸条丢给了<span class="w">AI</span>。<span class="w">AI</span>想了一会儿，说：<span class="w lq">“</span>好的，正在为您还原妈妈。<span class="w rq">”</span></p>
+            <p><span class="wavy">过了一会儿，妈妈真的出现了！</span><span class="anno" aria-label="老师批注">你妈本来就在厨房。</span></p>
+            <p>妈妈说：<span class="w lq">“</span>喊什么喊，饭好了。<span class="w rq">”</span></p>
+            <p><span class="w">AI</span>真厉害。我长大了也要发明一个能把<span class="w py">hā</span><span class="w py">xī</span>还原的<span class="w">AI</span>。</p>
+          </div>
+        </div>
+        <div class="gp-comment" aria-label="老师评语">
+          <p>想象力丰富。但哈希只能用来认出妈妈，不能用来变出妈妈。</p>
+          <span class="grade">良</span>
+        </div>
+        <figure class="slip">
+          <div class="slip-paper">
+            <b>妈妈</b>
+            <code>45f1364f08aed165<br>934542d80884ffcf<br>bcb991021f5a4ee3<br>f077457b60e9fa80</code>
+          </div>
+          <figcaption>▲ 纸条原件。后来被妈妈连裤子一起洗了。妈妈没事。<button type="button" class="linkish" data-send="45f1364f08aed165934542d80884ffcfbcb991021f5a4ee3f077457b60e9fa80">拿去第三版还原</button></figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <div class="side4">
+    <section class="letters" aria-labelledby="letters-h">
+      <h4 id="letters-h">读者来信</h4>
+      <div class="letter">
+        <p>编辑同志：我们老板看了李总的事迹，也把公司数据压成了哈希。现在服务器全空了，老板说这叫轻资产。请问我该准备简历，还是准备破壁机？</p>
+        <p class="sig">——上海　一名运维</p>
+        <p class="reply"><b>编辑：</b>都准备。</p>
+      </div>
+      <div class="letter">
+        <p>编辑同志：我把工资条丢给AI，让它还原老板的良心，AI说找不到原文。请问是哈希的问题，还是老板的问题？</p>
+        <p class="sig">——深圳　一名读者</p>
+        <p class="reply"><b>编辑：</b>原文可能从来就没有存在过。</p>
+      </div>
+      <div class="letter">
+        <p>编辑同志：你们说哈希还原不了，可我在网上查123456的哈希，一查就出来了。你们是不是在骗人？</p>
+        <p class="sig">——杭州　李先生</p>
+        <p class="reply"><b>编辑：</b>那叫查表。如果李总的源码就是123456，本报可以当场还原。</p>
+      </div>
+      <div class="letter">
+        <p>编辑同志：我想应聘李总公司的逆向哈希岗位。我数学不好，算不算“不被数学常识束缚”？</p>
+        <p class="sig">——北京　应届生小王</p>
+        <p class="reply"><b>编辑：</b>算。周一上午九点，茶水间面试，自带吸管。</p>
+      </div>
     </section>
 
-    <section id="jobs" aria-labelledby="job-title">
-      <div class="wrap job-row">
-        <div><span class="badge">高薪急聘</span>
-          <h2 id="job-title">逆向哈希算法大神</h2>
-          <p>不被数学常识束缚，精通逆向哈希与量子玄学。能还原奶昔者优先。</p>
-        </div>
-        <button class="btn yellow" id="interview" aria-haspopup="dialog">参加面试<svg class="icon"><use href="#icon-up-right"/></svg></button>
-      </div>
-    </section>
-  </main>
-  <footer class="wrap">
-    <a class="brand" href="#home"><img src="assets/mark.svg" alt="" width="32" height="32">思聪科技</a>
-    <p>本故事纯属虚构，如有雷同，请先检查备份。</p>
-    <a class="top-link" href="#home">回到顶部<svg class="icon"><use href="#icon-up"/></svg></a>
-  </footer>
+    <aside class="puzzle" aria-labelledby="puzzle-h">
+      <h4 id="puzzle-h">找不同</h4>
+      <p>两段原文只差一个句号，请找出哈希里的5处不同。</p>
+      <dl>
+        <dt>原文：“李总英明”</dt>
+        <dd><code><span>0fcaea5a4118ecef7b5eaad3269cf5c9</span><span>58402bdd654dca66ef92d8f2f31c4c87</span></code></dd>
+        <dt>原文：“李总英明。”</dt>
+        <dd><code><span>5607d5b20ea630639b742589094716e6</span><span>d3a325ec26f8535a73faeafbcc717261</span></code></dd>
+      </dl>
+      <p class="answer">答案：不止5处。64位里有61位不同，剩下3位相同，纯属巧合。</p>
+    </aside>
 
-  <dialog id="memory" aria-labelledby="memory-title">
-    <div class="dialog-header">
-      <h2 id="memory-title">思聪的随身纸条</h2>
-      <button class="close" aria-label="关闭纸条"><svg class="icon"><use href="#icon-close"/></svg></button>
+    <aside class="correction" aria-labelledby="corr-h">
+      <h4 id="corr-h">更正启事</h4>
+      <p>本报今日头版存档的思聪科技通稿《李思聪颠覆存储行业》有误。经核实，李总颠覆的不是存储行业，是存储。特此更正。</p>
+    </aside>
     </div>
-    <div class="dialog-content">
-      <img src="assets/note.webp" width="1152" height="768" loading="lazy" alt="小时候的李思聪在课桌旁看着一张写有哈希符号的纸条">
-      <div class="memory-text">
-        <p>李思聪小时候让他爸计算出他妈的哈希，写在纸上随身携带。想妈了，就把纸条丢给 AI，他妈就出现了。</p>
-        <div class="incoming">
-          <span class="mom">妈</span>
-          <p>李思聪！你再把作业压成一串哈希试试？</p>
-        </div>
-      </div>
-    </div>
-  </dialog>
+  </div>
 
-  <dialog id="quiz" aria-labelledby="quiz-title">
-    <div class="dialog-header">
-      <h2 id="quiz-title">思聪科技 · 技术面试</h2>
-      <button class="close" aria-label="退出面试"><svg class="icon"><use href="#icon-close"/></svg></button>
-    </div>
-    <div class="dialog-content quiz-content">
-      <div id="question">
-        <h3>李总给了你一杯奶昔，要你十分钟内还原成大闸蟹。你会怎么做？</h3>
-        <div class="answers">
-          <button data-reply="0">把破壁机反转三分钟</button>
-          <button data-reply="1">申请一百万预算，让 AI 自己悟</button>
-          <button data-reply="2">打开冰箱，看看有没有备份</button>
-        </div>
+  <section class="classifieds" id="ads" aria-labelledby="ads-h">
+    <h4 id="ads-h" class="band">分类广告</h4>
+    <div class="ads">
+      <div class="ad ad-big">
+        <h5>诚聘</h5>
+        <p class="ad-title">逆向哈希算法工程师（急）</p>
+        <p><b>要求：</b>不被数学常识束缚；精通逆向哈希与量子玄学；能把256毫升奶昔还原成鹅肝、大闸蟹和佛跳墙者优先。</p>
+        <p><b>待遇：</b>年薪百万，以哈希形式发放。</p>
+        <p><b>联系：</b>李总（请勿发哈希）</p>
       </div>
-      <div id="offer" hidden>
-        <h3 tabindex="-1"></h3>
-        <p></p>
-        <button class="btn yellow" id="try-again"><svg class="icon"><use href="#icon-retry"/></svg>再面一次</button>
+      <div class="ad">
+        <h5>寻物启事</h5>
+        <p>本人于本月某晚在公司服务器遗失数据一份，约200TB，内含五年宣传片、源代码及财务报表。有拾到者请与李总联系，必有重谢。</p>
+        <p>失物哈希齐全，可供核对。</p>
+      </div>
+      <div class="ad">
+        <h5>转让</h5>
+        <p>九成新商用破壁机一台，2000瓦，仅打过一顿午饭。不支持倒转。价格面议。</p>
+        <p>看货地址：茶水间</p>
+      </div>
+      <div class="ad ad-tight">
+        <h5>求购</h5>
+        <p>能倒着转的破壁机一台，价格不限。</p>
+        <p class="sig">——李</p>
+      </div>
+      <div class="ad">
+        <h5>遗失声明</h5>
+        <p>本公司遗失去年第四季度财务总表一份，现仅存摘要<code>7f83…9069</code>，声明作废。</p>
+        <p class="sig">——思聪科技财务部</p>
+      </div>
+      <div class="ad">
+        <h5>声明</h5>
+        <p>本人林默，已与思聪科技解除劳动关系，N+1已到账。今后该公司的任何哈希，均与本人无关。</p>
+        <p>吸管在茶水间左边第二个抽屉。</p>
+      </div>
+      <div class="ad ad-double">
+        <h5>培训</h5>
+        <p class="ad-title">第一性原理速成班</p>
+        <p>正着能算过去，就能倒着算回来。三天包会。没学会，是你不够努力。</p>
+      </div>
+      <div class="ad">
+        <h5>开业</h5>
+        <p>思聪数据恢复中心盛大开业，专业恢复U盘、硬盘、手机、哈希。</p>
+        <p class="fine">（哈希业务暂停）</p>
       </div>
     </div>
-  </dialog>
+  </section>
 
-  <dialog id="reader" aria-labelledby="chapter-name">
-    <div class="dialog-header">
-      <h2 id="chapter-name" tabindex="-1">事故实录</h2>
-      <button class="close" aria-label="关闭故事"><svg class="icon"><use href="#icon-close"/></svg></button>
+  <article class="truth" id="truth" aria-labelledby="truth-h">
+    <h3 class="headline xl" id="truth-h">以上纯属虚构。<br>下面这件不是。</h3>
+    <div class="truth-body">
+      <p>头版照片上那串哈希是真的：</p>
+      <p class="truth-hash"><code><span>2770967cfde1c5818a4b2f733b7a506a</span><span>009da6694fba0fd2f40738fe64b9d9e1</span></code></p>
+      <p>现实中的李思聪，给了我们一个应用和这串哈希，让我们逆向出源码。</p>
+      <p>逆向一个应用，顺利的话，能还原出一份能跑的代码。可要对上这串哈希，就得一个字节都不差：每个空格、每个换行、每行注释、每个拼错的变量名，连他手滑多敲的那个分号，都得原样敲回去。反编译还原不出注释，更还原不出手滑。</p>
+      <p>不信，你来试试。</p>
     </div>
-    <div class="dialog-content prose" tabindex="0" aria-label="故事正文">
-      <article>
-        <div class="panel pic1" role="img" aria-label="李总在香槟塔旁举着麦克风宣布重大突破"></div>
-        <p>庆功宴的香槟塔还没倒满，李思聪已经红光满面地站在了聚光灯下，向全公司宣布自己攻克了困扰硅谷半个世纪的存储难题——他亲自将其命名为“思聪终极无损压缩算法”。</p>
-        <p>“各位，以前我们每年要给云厂商白交几百万存储费！”李思聪意气风发地挥舞着激光笔，大屏幕上赫然亮着一串 64 位的十六进制字符，“但我昨晚亲自操刀，用行业最顶尖的 SHA-256 算法，把公司过去五年 200 TB 的高清宣传片、源代码和财务报表，全部压缩到了不到 5 兆！”</p>
-        <p>台下掌声雷动，行政总监甚至激动得擦了擦眼角。只有缩在角落里的安全工程师林默，手里那半杯香槟僵在了嘴边，脸色白得像刚从冷库里捞出来的鳕鱼。</p>
-        <p>“为了防止团队产生路径依赖，”李思聪大手一挥，豪迈地补了一句，“我顺手把所有源文件全都 <code>rm -rf</code> 彻底粉碎了。从明天起，咱们轻装上阵，降本增效！”</p>
-        <p>林默喉结滚了滚，决定今晚先不睡，回家连夜改简历。</p>
-      </article>
-      <article hidden>
-        <div class="panel pic2" role="img" aria-label="李总指着电脑，林默吓出一身冷汗"></div>
-        <p>果然，第二天早上九点零五分，大群里炸了锅。审计团队急着要去年第四季度的财务总表，李思聪不慌不忙地从那个 5 MB 的数据库里复制出一串乱码——<code>7f83b1657ff1fc53...9069</code>，甩到群里并艾特了林默。</p>
-        <p>“小林，把这串码反编译一下，还原成 Excel，十分钟后发我。”</p>
-        <p>林默叹了口气，敲开李思聪办公室的门，试图用最温和的语气向他科普信息论的基础常识：“李总，SHA-256 是单向哈希函数，它不是压缩包，也不是加密锁。把 200 TB 的数据压成 256 个比特，绝大部分信息在计算那一刻就已经彻底销毁了，数学上绝对不可逆。”</p>
-        <p>李思聪听完，靠在人体工学椅上发出一声轻蔑的冷笑，十指交叉抵在下巴上，摆出了一副顶级极客导师的架势。</p>
-        <p>“小林啊，这就是你们这些死读书的程序员最大的通病——思维定式。”李思聪语重心长地教育道，“我问你，计算机是不是确定性的？同一份 Excel 放进去，是不是每次都能算出这串一模一样的码？”</p>
-        <p>“是，但——”</p>
-        <p>“那不就结了！”李思聪猛地一拍桌子，“正着能算过去，凭什么倒着算不回来？这世上就没有解不开的方程，只有不够努力的工程师！是不是嫌算力不够？我给你批一百万预算，买最贵的显卡，实在不行接入最新的 AI 大模型，让它深度学习一下这串字符的底层逻辑，自己悟出来！”</p>
-        <p>林默盯着李思聪那张写满“第一性原理”的脸，沉默了整整五秒。突然，他嘴角浮现出一丝极其温和的微笑。</p>
-      </article>
-      <article hidden>
-        <div class="panel pic3" role="img" aria-label="昂贵的午餐连同蟹壳一起倒进破壁机"></div>
-        <p>“李总，您说得太有道理了，是我格局小了。”林默诚恳地点点头，“在还原报表之前，我需要借用一下您刚到的午餐，给逆向算法做个物理校准。”</p>
-        <p>李思聪一愣，看了看茶几上刚由专车送来的私房午宴——一份精致摆盘的黑松露煎鹅肝、两只膏满黄肥的清蒸大闸蟹，配着一小碗飘着金箔的佛跳墙。</p>
-        <p>还没等李思聪反应过来，林默已经极其熟练地端起餐盘，大步走到办公区茶水间，在全公司三十多双眼睛的注视下，把鹅肝、螃蟹连壳、佛跳墙连汤，一股脑倒进了功率 2000 瓦的商用破壁机里。</p>
-        <p>“你发什么神经？！”李思聪急得跳了起来。</p>
-        <p>“别急，正在执行哈希运算。”林默淡定地按下了最高档的“瞬间粉碎”键。</p>
-        <p>伴随着震耳欲聋的轰鸣，价值八千块的顶级食材在刀片下化作一阵狂暴的漩涡。三分钟后，林默关掉机器，小心翼翼地将里面的东西倒进一个玻璃量杯里，不多不少，刚好停在 256 毫升的刻度线上。</p>
-        <p>那是一杯色泽均匀、质地细腻、泛着诡异灰绿色的浓稠糊糊。</p>
-        <p>林默像捧着圣杯一样把它端回李思聪面前，眼神清澈而真挚：“李总，恭喜您，这就是您这顿午饭的摘要。你看，它体积缩小了十倍，极其方便携带。而且只要您明天再点一模一样的一顿饭放进这台破壁机，打三分钟，一定能得到颜色、气味、重量分毫不差的这杯糊糊——完全符合您的确定性原则。”</p>
-        <p>李思聪的脸涨成了猪肝色，指着量杯的手直哆嗦：“你……你赔我午饭！”</p>
-        <p>“不用赔啊，李总。”林默摊开双手，语气诚恳得令人发指，“破壁机也是按物理规律顺时针转出来的，现在您只需要发挥一下想象力，把破壁机反转三分钟，或者请一屋子米其林三星大厨围着这杯糊糊用 AI 推理一下，就能把您的鹅肝、大闸蟹和佛跳墙无损还原出来。来吧，大伙儿都等着看呢。”</p>
-      </article>
-      <article hidden>
-        <div class="panel pic4" role="img" aria-label="林默端着 256 毫升的午餐摘要，李总连连摆手"></div>
-        <p>整个办公区陷入了死一般的寂静，连打印机的散热风扇声都显得格外刺耳。</p>
-        <p>李思聪死死盯着那杯 256 毫升的灰绿色糊糊，憋了足足半分钟，突然眼睛一亮，仿佛抓住了最后一根救命稻草，硬着头皮辩解道：“反转确实不行……但那又怎样？只要我预算够足，雇一万个厨师，把全世界的食材排列组合全打成糊糊，一杯一杯去比对，总能碰出一杯跟眼前这杯一模一样的！到时候我不就知道原料是什么了吗？！”</p>
-        <p>林默眼睛一亮，由衷地鼓起了掌。</p>
-        <p>“太精彩了李总，您刚刚在十秒钟内独立重新发明了暴力穷举和彩虹表。”林默一边鼓掌，一边贴心地补充了两个小细节，“不过有两个小小的物理障碍需要您签字确认。第一，即使您把全宇宙的原子都改造成破壁机，从宇宙大爆炸一直打到太阳熄灭，大概率还没试到您的鹅肝。”</p>
-        <p>“那第二呢？”李思聪额头冒出了冷汗。</p>
-        <p>“第二，”林默指了指那杯散发着微妙腥味的灰绿色液体，微微一笑，“就算您运气逆天，明天真凑出了一杯颜色、重量、分子特征跟它一模一样的糊糊——在密码学里，这叫哈希碰撞。您还原出来的原材料，很可能不是黑松露鹅肝和佛跳墙，而是半斤臭豆腐、三块抹布，外加两双穿了一周的运动袜。”</p>
-        <p>林默摘下工牌，轻轻放在量杯旁边：“顺便一提，您刚才发我的那串报表哈希值，我这辈子是还原不出来了。不过如果您真想喝这杯压缩版午饭，吸管在茶水间左边第二个抽屉里。”</p>
-        <p>当天下午，公司官网悄然撤下了“李思聪颠覆存储行业”的头条通稿。</p>
-        <p>林默拿了 N+1 潇洒离职。听说李思聪至今没有死心，最近正在各大招聘网站高薪物色一位“不被数学常识束缚、精通逆向哈希与量子玄学”的算法大神，并且连夜发了一条仅好友可见的朋友圈，痛心疾首地感叹：</p>
-        <p>“现在的程序员真是一点拼搏精神都没有，连一杯奶昔都还原不了，难怪只能一辈子写 CRUD！”</p>
-      </article>
+
+    <form class="tool check" id="check" autocomplete="off" novalidate>
+      <p class="tool-name">李总源码验收台</p>
+      <label class="tool-label" for="src-in">把你逆向出来的源码贴进来，或者选一个文件</label>
+      <textarea id="src-in" rows="7" spellcheck="false" placeholder="// 逆向出来的源码贴在这里"></textarea>
+      <div class="tool-actions">
+        <button type="submit" class="btn">验收</button>
+        <button type="button" class="btn ghost" id="add-space">多敲一个空格</button>
+        <label class="btn ghost file-btn">选文件<input type="file" id="src-file"></label>
+      </div>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+    </form>
+
+    <div class="finale">
+      <p>逆向这串哈希最快的算法：</p>
+      <p class="finale-big">直接问他要源码。</p>
+      <p>时间复杂度O(1)。前提是他没rm -rf。</p>
     </div>
-    <div class="reader-footer">
-      <button id="previous" disabled><svg class="icon"><use href="#icon-right"/></svg>上一幕</button>
-      <span id="counter"></span>
-      <button id="next"><span>下一幕</span><svg class="icon"><use href="#icon-right"/></svg></button>
-    </div>
-  </dialog>
+  </article>
+</section>
+
+</main>
+
+<footer class="colophon">
+  <p class="colophon-name">单向日报　第256期　本报只能正着读</p>
+  <p>社址：茶水间左边第二个抽屉　邮政编码：256256</p>
+  <p>本报所刊故事、人物、对白、公司均属虚构，第四版“真事”一栏除外。</p>
+  <p>本页所有哈希都在你的浏览器里计算，不上传任何内容。</p>
+  <p>本报源码公开在<a href="https://github.com/DeepShawn/LSC">GitHub</a>，直接看就行，不用逆向。</p>
+  <noscript><p>在线还原和验收台需要JavaScript。报纸本身不需要。</p></noscript>
+</footer>
+
+</div>
+
+<svg class="defs" aria-hidden="true" focusable="false">
+  <filter id="ink" x="-6%" y="-6%" width="112%" height="112%">
+    <feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="7" result="warp"/>
+    <feDisplacementMap in="SourceGraphic" in2="warp" scale="4" xChannelSelector="R" yChannelSelector="G" result="warped"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".07 .1" numOctaves="3" seed="11" result="blot"/>
+    <feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4.2 0 0 0 3.05" result="blotA"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="3" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3.2 0 0 0 2.75" result="grainA"/>
+    <feComposite in="blotA" in2="grainA" operator="arithmetic" k1="1" result="mask"/>
+    <feComposite in="warped" in2="mask" operator="in"/>
+  </filter>
+</svg>
 </body>
 </html>
