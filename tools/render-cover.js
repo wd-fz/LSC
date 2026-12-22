@@ -1,7 +1,7 @@
 // 把 tools/cover.html 截成 assets/cover.png（1200×630）。
 // 先在仓库根目录起一个静态服务：python3 -m http.server 8000
 // 然后：node tools/render-cover.js [http://localhost:8000/]
-// 仓库里那张又用 Pillow 压成了 256 色（看不出区别，体积小三分之二）：
+// 仓库里那张又用 Pillow 压成了 256 色（看不出区别，体积小一半多）：
 // python3 -c "from PIL import Image as I; I.open('assets/cover.png').convert('RGB').quantize(256, method=I.Quantize.MEDIANCUT).save('assets/cover.png', optimize=True)"
 const path = require("path");
 const { chromium } = require("playwright");

@@ -30,8 +30,8 @@ python3 -m http.server 8000
 | `sha256.js` | SHA-256 和穷举器，页面和 worker 共用 |
 | `worker.js` | 后台穷举 |
 | `fonts/` | 按页面用字裁剪的字体，许可见 [fonts/OFL.txt](fonts/OFL.txt) |
-| `assets/` | 图标和分享封面 |
-| `tools/` | 裁剪字体、生成封面的脚本 |
+| `assets/` | 照片、纸纹、图标和分享封面 |
+| `tools/` | 裁剪字体，生成照片、纸纹、透印和封面的脚本 |
 
 ## 改了文字之后
 
@@ -46,6 +46,31 @@ python3 tools/subset-fonts.py
 需要 Node 版 Playwright，以及 `pip install fonttools brotli`。源字体第一次运行时下载到 `tools/.font-src/`，不进仓库。
 
 分享封面（`assets/cover.png`）由 `node tools/render-cover.js` 生成，内容在 `tools/cover.html`。
+
+版面改动大的话，透印也重做一遍：`node tools/render-through.js http://localhost:8000/`。桌面宽度下，01 版纸背隐约透出来的是 02 版的反字，03、04 版同理，图是从页面截的。
+
+## 照片和纸
+
+三张照片都是渲染的，没有拍任何人。会场里的观众只有背影，不对应真人。流程分两步：先用 Blender 渲染成照片，再按报纸的印法分色、加网、套印，输出白底的网点图，在网页里正片叠底到纸上。
+
+```sh
+pip install bpy numpy pillow
+
+python tools/photos/banquet.py banquet.png
+python tools/photos/press.py banquet.png assets/banquet 1560 --glow .25
+
+python tools/photos/jug.py jug jug.png
+python tools/photos/press.py jug.png assets/jug 1016 --gamma 1.0 --saturation 1.5 --white .86
+
+python tools/photos/jug.py blender blender.png
+python tools/photos/press.py blender.png assets/blender 480 --gray --pitch 4.6 --white .80 --gamma 1.0 --crop 146,96,396,560
+
+python tools/photos/textures.py assets
+```
+
+`banquet.py` 还要两样素材：`tools/.font-src/` 里的 Courier Prime（跑一次 `subset-fonts.py` 就有），和 Blender Studio 的 [Human Base Meshes](https://download.blender.org/demo/asset-bundles/human-base-meshes/)（CC0），解压后把 `human_base_meshes_bundle.blend` 放进 `tools/.photo-src/`。两个目录都不进仓库。
+
+网点图最好按原尺寸显示，放大会糊，缩放得不巧会出摩尔纹。所以大图正好是小图的两倍，桌面宽度下头版照片按 780 像素、量杯按 508 像素显示。改了头版照片的显示宽度，`index.html` 里的 `sizes` 要跟着改。
 
 ## 发布
 
