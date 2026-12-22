@@ -1,2 +1,4 @@
 tools/.font-src/
+tools/.photo-src/
+__pycache__/
 node_modules/
