@@ -213,7 +213,7 @@
       const shown = d.bestHex.slice(0, Math.max(d.best + 4, 10));
       best.replaceChildren(
         "前" + d.best + "位一样：",
-        h("code", null, h("span", { class: "best-hit" }, d.bestHex.slice(0, d.best)), shown.slice(d.best) + "…"),
+        h("code", null, h("span", { class: "best-hit" }, d.bestHex.slice(0, d.best)), shown.slice(d.best) + (d.best < 64 ? "…" : "")),
         "，是“" + d.bestStr + "”算出来的。还差" + (64 - d.best) + "位。"
       );
     }
@@ -453,7 +453,7 @@
         const short = (x) => h("code", null, x.slice(0, 8) + "…" + x.slice(-4));
         el = h("p", { class: "t-check" },
           "【本报核验】把AI给的源码算一遍SHA-256，得到", short(got),
-          "。原哈希是", short(hash), "。" + (got === hash ? "居然对上了。" : "对不上。"));
+          "。原哈希是", short(hash), "。", h("span", { class: "nb" }, got === hash ? "居然对上了。" : "对不上。"));
         transcript.append(el);
         await wait(1000);
       } else if (step.ok) {
@@ -534,7 +534,7 @@
       nodes.push(h("p", { class: "v-pass" }, "全对上了。您就是李总本人吧？"));
     } else {
       nodes.push(h("p", null, "64位里对上了" + same + "位。随便敲点什么，平均也能对上4位。"));
-      nodes.push(h("p", { class: "v-fail" }, "验收不通过。"));
+      nodes.push(h("p", { class: "v-fail" }, "验收不通过"));
     }
     verdict.replaceChildren(...nodes);
   }

@@ -25,6 +25,7 @@ OUT = ROOT / "fonts"
 SOURCES = {
     "NotoSerifSC-Regular.otf": "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Serif/SubsetOTF/SC/NotoSerifSC-Regular.otf",
     "NotoSerifSC-Black.otf": "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Serif/SubsetOTF/SC/NotoSerifSC-Black.otf",
+    "NotoSansSC-Black.otf": "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/SC/NotoSansSC-Black.otf",
     "LXGWWenKaiGB-Regular.ttf": "https://raw.githubusercontent.com/lxgw/LxgwWenkaiGB/main/fonts/TTF/LXGWWenKaiGB-Regular.ttf",
     "MaShanZheng-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/mashanzheng/MaShanZheng-Regular.ttf",
     "LongCang-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/longcang/LongCang-Regular.ttf",
@@ -45,9 +46,11 @@ def fetch():
             urllib.request.urlretrieve(url, path)
 
 
-def js_chars():
-    """app.js 里所有字符串字面量用到的字（动态生成的文字）。"""
+def js_chars(*marks):
+    """app.js 里字符串字面量用到的字（动态生成的文字）。给了 marks 就只看含这些记号的行。"""
     text = (ROOT / "app.js").read_text(encoding="utf-8")
+    if marks:
+        text = "\n".join(line for line in text.splitlines() if any(m in line for m in marks))
     strings = re.findall(r'"((?:[^"\\\n]|\\.)*)"|\'((?:[^\'\\\n]|\\.)*)\'', text)
     return "".join(a or b for a, b in strings)
 
@@ -98,6 +101,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     subset("NotoSerifSC-Regular.otf", "song-400.woff2", g("song-400") + g("song-900") + dynamic + ASCII + EXTRA, "DX Song")
     subset("NotoSerifSC-Black.otf", "song-900.woff2", g("song-900") + dynamic + ASCII + EXTRA, "DX Song Black")
+    subset("NotoSansSC-Black.otf", "hei.woff2", g("DX Hei") + js_chars("out-head", '"dt"') + ASCII + EXTRA, "DX Hei")
     subset("LXGWWenKaiGB-Regular.ttf", "kai.woff2", g("DX Kai") + dynamic + ASCII + EXTRA, "DX Kai")
     subset("MaShanZheng-Regular.ttf", "brush.woff2", g("DX Brush"), "DX Brush")
     subset("LongCang-Regular.ttf", "hand.woff2", g("DX Hand") + "0123456789abcdef", "DX Hand")

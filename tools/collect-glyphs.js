@@ -30,6 +30,9 @@ const { chromium } = require("playwright");
       else if (fam === "DX Mono") { put("mono", text); put("song-" + w, text.replace(/[\x00-\x7f]/g, "")); }
       else put(fam, text);
     }
+    for (const el of document.querySelectorAll("p")) {
+      if (getComputedStyle(el, "::first-letter").float === "left") put("song-900", el.textContent.trim()[0]);
+    }
     for (const el of document.querySelectorAll("[placeholder]")) put("song-400", el.getAttribute("placeholder"));
     for (const el of document.querySelectorAll("noscript")) put("song-400", el.textContent);
     return out;

@@ -2,6 +2,7 @@ fonts/ 里的字体都是下列字体按本站用字裁剪出的子集，并按 
 
   song-400.woff2   Noto Serif SC Regular   -> DX Song
   song-900.woff2   Noto Serif SC Black     -> DX Song Black
+  hei.woff2        Noto Sans SC Black      -> DX Hei
   kai.woff2        LXGW WenKai GB Regular  -> DX Kai
   brush.woff2      Ma Shan Zheng Regular   -> DX Brush
   hand.woff2       Long Cang Regular       -> DX Hand
@@ -9,6 +10,7 @@ fonts/ 里的字体都是下列字体按本站用字裁剪出的子集，并按 
   mono-700.woff2   Courier Prime Bold      -> DX Mono Bold
 
 Noto Serif SC: Copyright 2017-2024 Adobe (http://www.adobe.com/).
+Noto Sans SC: Copyright 2014-2021 Adobe (http://www.adobe.com/).
 LXGW WenKai GB: Copyright 2022-2026 LXGW (https://github.com/lxgw/LxgwWenKaiGB), with Reserved Font Name '霞鹜', '霞鶩', '落霞孤鹜', '落霞孤鶩' and 'LXGW'.
 LXGW WenKai GB: Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)
 Ma Shan Zheng: Copyright 2018 The MaShanZheng Project Authors (https://github.com/googlefonts/mashanzheng)
